@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <IsPackable>true</IsPackable>
+
+    <!-- NuGet Packaging -->
+    <PackageId>NIS.Keycloak.Blazor</PackageId>
+    <Version>0.1.2</Version>
+    <Authors>NIS</Authors>
+    <Company>NIS</Company>
+    <Description>Production-ready Keycloak authentication integration for Blazor Server applications. Flattens Keycloak realm and resource roles into standard ASP.NET Core role claims.</Description>
+    <PackageTags>keycloak;blazor;authentication;openid-connect;rbac</PackageTags>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <Deterministic>true</Deterministic>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Keycloak.AuthServices.Authentication" Version="[3.0.0-rc.1]" />
+    <!-- <PackageReference Include="Keycloak.AuthServices.Authentication" Version="2.9.0" /> -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="images/icon.png" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+</Project>

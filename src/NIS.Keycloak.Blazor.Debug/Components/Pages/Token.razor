@@ -1,0 +1,143 @@
+@page "/nis-auth-keycloak-token-debug-view"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@inject IHttpContextAccessor HttpContextAccessor
+@inject NIS.Keycloak.Blazor.Services.AccessTokenAccessor TokenAccessor
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IHostEnvironment Environment
+@inject ILoggerFactory LoggerFactory
+
+<PageTitle>Token</PageTitle>
+
+@if (!Environment.IsDevelopment())
+{
+    <MudAlert Severity="Severity.Warning" Class="ma-4">Debug view disabled in production.</MudAlert>
+}
+else
+{
+    <MudText Typo="Typo.h3" GutterBottom="true">Access Token</MudText>
+    <MudText Typo="Typo.body1" Class="mb-8">Raw token, decoded JSON payload, and extracted roles / claims.</MudText>
+
+    @if (ErrorMessage != null)
+    {
+        <MudAlert Severity="Severity.Error" Class="mb-4">@ErrorMessage</MudAlert>
+    }
+
+    <MudTabs Elevation="2" Rounded="true" ApplyEffectsToContainer="true" panel-class="pa-6">
+        <MudTabPanel Text="Raw Token">
+            @if (string.IsNullOrEmpty(TokenAccessor.AccessToken))
+            {
+                <MudProgressCircular Color="Color.Default" Indeterminate="true" />
+            }
+            else
+            {
+                <MudTextField T="string" Value="TokenAccessor.AccessToken" Label="JWT" Variant="Variant.Outlined" Lines="10" ReadOnly="true" />
+            }
+        </MudTabPanel>
+
+        <MudTabPanel Text="Decoded JSON">
+            @if (PayloadJson == null)
+            {
+                <MudProgressCircular Color="Color.Default" Indeterminate="true" />
+            }
+            else
+            {
+                <MudTextField T="string" Value="PayloadJson" Label="Payload" Variant="Variant.Outlined" Lines="20" ReadOnly="true" />
+            }
+        </MudTabPanel>
+
+        <MudTabPanel Text="Roles">
+            @if (Roles == null)
+            {
+                <MudProgressCircular Color="Color.Default" Indeterminate="true" />
+            }
+            else if (Roles.Count == 0)
+            {
+                <MudAlert Severity="Severity.Info">No roles found in token.</MudAlert>
+            }
+            else
+            {
+                <MudList T="string">
+                    @foreach (var role in Roles)
+                    {
+                        <MudListItem T="string" Icon="@Icons.Material.Filled.VerifiedUser">@role</MudListItem>
+                    }
+                </MudList>
+            }
+        </MudTabPanel>
+
+        <MudTabPanel Text="Claims">
+            @if (Claims == null)
+            {
+                <MudProgressCircular Color="Color.Default" Indeterminate="true" />
+            }
+            else if (Claims.Count == 0)
+            {
+                <MudAlert Severity="Severity.Info">No claims found.</MudAlert>
+            }
+            else
+            {
+                <MudTable Items="Claims" Hover="true" Elevation="0">
+                    <HeaderContent>
+                        <MudTh>Type</MudTh>
+                        <MudTh>Value</MudTh>
+                        <MudTh>Issuer</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="Type">@context.Type</MudTd>
+                        <MudTd DataLabel="Value">@context.Value</MudTd>
+                        <MudTd DataLabel="Issuer">@context.Issuer</MudTd>
+                    </RowTemplate>
+                </MudTable>
+            }
+        </MudTabPanel>
+    </MudTabs>
+}
+
+@code {
+    public string? PayloadJson { get; set; }
+    public List<string>? Roles { get; set; }
+    public List<System.Security.Claims.Claim>? Claims { get; set; }
+    public string? ErrorMessage { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Environment.IsDevelopment())
+            return;
+
+        var httpContext = HttpContextAccessor.HttpContext;
+        if (httpContext != null)
+        {
+            var token = await httpContext.GetTokenAsync("access_token");
+            if (!string.IsNullOrEmpty(token))
+            {
+                TokenAccessor.AccessToken = token;
+            }
+        }
+
+        if (!string.IsNullOrEmpty(TokenAccessor.AccessToken))
+        {
+            try
+            {
+                var helper = new KeycloakTokenHelper(LoggerFactory);
+                PayloadJson = helper.DecodeJwtPayload(TokenAccessor.AccessToken);
+                Roles = helper.ExtractRoles(PayloadJson);
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = $"Failed to decode token: {ex.Message}";
+            }
+        }
+
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            Claims = authState.User.Claims.ToList();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Failed to load claims: {ex.Message}";
+        }
+    }
+}

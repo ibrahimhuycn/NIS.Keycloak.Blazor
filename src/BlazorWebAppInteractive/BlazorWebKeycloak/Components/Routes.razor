@@ -1,0 +1,23 @@
+﻿<CascadingAuthenticationState>
+    <Router AppAssembly="typeof(Program).Assembly"
+            AdditionalAssemblies="new[] { typeof(NIS.Keycloak.Blazor.Debug.Components.Pages.Token).Assembly }"
+            NotFoundPage="typeof(Pages.NotFound)">
+        <Found Context="routeData">
+            <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+                <NotAuthorized>
+                    @if (context.User.Identity?.IsAuthenticated != true)
+                    {
+                        <MudText Typo="Typo.h5" Class="ma-4">
+                            Please <MudLink Href="login">log in</MudLink> to access this resource.
+                        </MudText>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.h5" Class="ma-4">You are not authorized to access this resource.</MudText>
+                    }
+                </NotAuthorized>
+            </AuthorizeRouteView>
+            <FocusOnNavigate RouteData="routeData" Selector="h1" />
+        </Found>
+    </Router>
+</CascadingAuthenticationState>

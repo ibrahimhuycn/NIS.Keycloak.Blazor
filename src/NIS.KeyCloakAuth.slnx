@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Shared/">
+    <Project Path="NIS.Keycloak.Blazor/NIS.Keycloak.Blazor.csproj" />
+    <Project Path="NIS.Keycloak.Blazor.Debug/NIS.Keycloak.Blazor.Debug.csproj" />
+  </Folder>
+  <Folder Name="/BlazorWebAppInteractive/">
+    <Project Path="BlazorWebAppInteractive/BlazorWebKeycloak/BlazorWebKeycloak.csproj" />
+  </Folder>
+  <Folder Name="/BlazorWebAppInteractiveAndWebApi/">
+    <Project Path="BlazorWebAppInteractiveAndWebApi/AuthTestApi/AuthTestApi.csproj" />
+    <Project Path="BlazorWebAppInteractiveAndWebApi/AuthTestBlazor/AuthTestBlazor.csproj" />
+  </Folder>
+</Solution>
