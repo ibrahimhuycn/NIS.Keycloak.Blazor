@@ -32,12 +32,18 @@ dotnet add package NIS.Keycloak.Blazor
 ```json
 {
   "Keycloak": {
-    "realm": "YourRealm",
-    "auth-server-url": "https://your-keycloak-server/",
-    "ssl-required": "none",
-    "resource": "your-client-id",
-    "verify-token-audience": true,
-    "EnableRolesMapping": "ResourceAccess"
+    "Realm": "TestRealm",
+    "AuthServerUrl": "https://sso.testkeycloakserver.com/",
+    "SslRequired": "none",
+    "Resource": "test-blazor-server-0238a4e3-c633-4d00-bd5c-6b0a43233eb8",
+    "VerifyTokenAudience": true,
+    "EnableRolesMapping": "ResourceAccess",
+    "Credentials": {
+      "Secret": "asdakjsdhtqwe8gasdjkjuj"
+    },
+    "confidentialPort": 0,
+    "_comment_RequireHttpsMetadata": "Only set to false in local development. Disabling in production exposes to MITM attacks.",
+    "RequireHttpsMetadata": true
   }
 }
 ```
