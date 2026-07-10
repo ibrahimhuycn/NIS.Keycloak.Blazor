@@ -41,4 +41,19 @@ public class KeycloakBlazorOptions
     /// into standard ASP.NET Core role claims. Defaults to <c>true</c>.
     /// </summary>
     public bool MapRolesFromAccessToken { get; set; } = true;
+
+    /// <summary>
+    /// Optional path of a consumer-owned page that renders when an OpenID Connect
+    /// challenge fails because the identity provider rejected the request
+    /// (for example an unregistered <c>redirect_uri</c>).
+    /// <para>
+    /// When <c>null</c> or empty (the default), the library renders a minimal,
+    /// framework-free HTML response inline, so no route is required. When set,
+    /// the consumer takes ownership of the page (which must allow anonymous
+    /// access); the library redirects to it. If a request to this path itself
+    /// fails the challenge, the library falls back to the inline response to
+    /// avoid a redirect loop.
+    /// </para>
+    /// </summary>
+    public string? SsoErrorPath { get; set; }
 }
