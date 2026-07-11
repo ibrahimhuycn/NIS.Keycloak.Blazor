@@ -70,6 +70,34 @@ builder.Services.AddAuthorizationBuilder()
 @attribute [Authorize(Policy = "ViewWeather")]
 ```
 
+### 5. Handle SSO Configuration Failures
+
+When Keycloak rejects the sign-in request at challenge time (for example an unregistered
+`redirect_uri`), the OpenID Connect handler throws before any redirect, which otherwise
+crashes the request. Add the SSO error middleware **before** `UseAuthentication` /
+`UseAuthorization` to render a friendly response instead:
+
+```csharp
+app.UseNisKeycloakSsoErrorHandling();
+app.UseAuthentication();
+app.UseAuthorization();
+```
+
+By default the middleware writes a minimal, self-contained HTML page (detailed remediation
+steps in `Development`, a generic message in other environments) — no route required.
+
+To render your own page instead, set `SsoErrorPath`; the middleware redirects there
+(the page must allow anonymous access). If that page itself fails the challenge, the
+middleware falls back to the built-in inline response to avoid a redirect loop.
+
+```json
+{
+  "Keycloak": {
+    "SsoErrorPath": "/sso-error"
+  }
+}
+```
+
 ## Project Structure
 
 ```
